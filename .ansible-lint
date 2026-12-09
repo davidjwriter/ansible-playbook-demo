@@ -1,0 +1,18 @@
+---
+# ansible-lint configuration for the demo automation repository.
+# See https://ansible.readthedocs.io/projects/lint/configuring/
+
+profile: production
+
+# Rules that cannot apply to z/OS roles (no shebang on managed-node scripts,
+# task files are included with include_role, not standalone plays).
+skip_list:
+  - yaml[line-length]   # z/OS paths can be long
+  - name[casing]        # authority names follow the manifest (lower-case ids)
+
+# Warn only (do not fail) on these:
+warn_list: []
+
+exclude_paths:
+  - .git/
+  - node_modules/

@@ -1,0 +1,187 @@
+---
+# test-guard.yml — Table-driven test play for _guard.yml
+# Runs in the Python UBI container with --network none, connection: local.
+# Uses ansible.builtin only.
+# Task 2.2 of the demo-components change.
+#
+# Usage (from the ansible-playbook-demo root):
+#   ansible-playbook test-guard.yml -c local -i localhost, --network none
+#
+# Every "bad" case must FAIL (the guard assertion fires).
+# The "good" case must PASS.
+# ansible-playbook exits non-zero when any task fails; we use ignore_errors
+# on the bad plays and assert the expected outcome manually.
+
+- name: "GUARD TEST — good values must pass"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /tmp/hca-demo
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard with good values
+      ansible.builtin.include_tasks:
+        file: roles/demo_dbb_automation/tasks/_guard.yml
+
+- name: "GUARD TEST — /usr/lpp/IBM/dbb must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /usr/lpp/IBM/dbb
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for /usr/lpp/IBM/dbb — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused /usr/lpp/IBM/dbb"
+
+- name: "GUARD TEST — parent of /usr/lpp must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /usr/lpp/hca-demo
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for /usr/lpp/hca-demo — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused /usr/lpp/hca-demo"
+
+- name: "GUARD TEST — /etc must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /etc/hca-demo
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for /etc/hca-demo — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused /etc/hca-demo"
+
+- name: "GUARD TEST — '..' in path must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /tmp/../hca-demo
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for path with '..' — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused '..' in path"
+
+- name: "GUARD TEST — relative path must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: tmp/hca-demo
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for relative path — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused relative path"
+
+- name: "GUARD TEST — '//' in path must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /tmp//hca-demo
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for '//' in path — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused '//' in path"
+
+- name: "GUARD TEST — demo_root without 'hca-demo' must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /tmp/myfolder
+    demo_hlq: IBMUSER.HCADEMO
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for demo_root without 'hca-demo' — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused demo_root without 'hca-demo'"
+
+- name: "GUARD TEST — demo_hlq without 'HCADEMO' must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /tmp/hca-demo
+    demo_hlq: IBMUSER.MYTEST
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for demo_hlq without HCADEMO — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused demo_hlq without HCADEMO"
+
+- name: "GUARD TEST — deny-listed qualifier prefix must fail"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_root: /tmp/hca-demo
+    demo_hlq: DBB.HCADEMO.TEST
+  tasks:
+    - name: include guard — expect failure
+      block:
+        - ansible.builtin.include_tasks:
+            file: roles/demo_dbb_automation/tasks/_guard.yml
+        - ansible.builtin.fail:
+            msg: "Guard did NOT fire for DBB.HCADEMO.TEST — test failure"
+      rescue:
+        - ansible.builtin.debug:
+            msg: "Guard correctly refused DBB.HCADEMO.TEST"

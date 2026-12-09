@@ -1,0 +1,20 @@
+# Demo automation repository — git-ignored files
+*.pyc
+__pycache__/
+.DS_Store
+*.swp
+*.bak
+
+# Ansible runtime artefacts
+*.retry
+.cache/
+
+# Local inventory overrides (never commit host data)
+inventory_local.*
+host_vars/
+group_vars/
+
+# Sensitive files
+*.pem
+*.key
+id_*

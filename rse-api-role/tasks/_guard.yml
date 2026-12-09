@@ -1,0 +1,112 @@
+---
+# _guard.yml — Confinement guard included as the first task in every task file.
+# Authority: (all — included by every file)
+# Asserts that demo_root and demo_hlq are safe before any work is done.
+# Task 2.2 of the demo-components change.
+
+# --- demo_root checks ---
+
+- name: guard | demo_root must be defined
+  ansible.builtin.assert:
+    that:
+      - demo_root is defined
+      - demo_root | length > 0
+    fail_msg: "demo_root is not set. Set it in variables.yaml or inventory."
+
+- name: guard | demo_root must be an absolute path
+  ansible.builtin.assert:
+    that:
+      - demo_root is match("^/")
+    fail_msg: "demo_root '{{ demo_root }}' is not an absolute path."
+
+- name: guard | demo_root must not contain '..'
+  ansible.builtin.assert:
+    that:
+      - "\"..\" not in demo_root.split(\"/\")"
+    fail_msg: "demo_root '{{ demo_root }}' contains '..' and is refused."
+
+- name: guard | demo_root must not contain '//'
+  ansible.builtin.assert:
+    that:
+      - "\"//\" not in demo_root"
+    fail_msg: "demo_root '{{ demo_root }}' contains '//' and is refused."
+
+- name: guard | demo_root must be under /tmp or /u
+  ansible.builtin.assert:
+    that:
+      - demo_root is match("^/tmp/") or demo_root is match("^/u/")
+    fail_msg: >-
+      demo_root '{{ demo_root }}' is not under /tmp/ or /u/ and is refused.
+      Allowed parents: /tmp/, /u/.
+
+- name: guard | demo_root must not be or be a parent of a protected path
+  ansible.builtin.assert:
+    that:
+      - not (item is match("^" + (demo_root | regex_escape) + "(/|$)") or
+             (demo_root is match("^" + (item | regex_escape) + "(/|$)")))
+    fail_msg: >-
+      demo_root '{{ demo_root }}' conflicts with protected path '{{ item }}'.
+      The demo folder must not be, or be above, any protected system path.
+  loop:
+    - /usr/lpp
+    - /etc
+    - /var
+    - /bin
+    - /lib
+    - /u/stc
+    - /u/cfzsrv
+    - /u/zoscsrv
+    - /u/cicsuser
+
+- name: guard | demo_root last segment must contain 'hca-demo'
+  ansible.builtin.assert:
+    that:
+      - demo_root.split("/")[-1] is search("hca-demo")
+    fail_msg: >-
+      demo_root '{{ demo_root }}' last segment '{{ demo_root.split("/")[-1] }}'
+      does not contain 'hca-demo'. Rename the folder.
+
+# --- demo_hlq checks ---
+
+- name: guard | demo_hlq must be defined
+  ansible.builtin.assert:
+    that:
+      - demo_hlq is defined
+      - demo_hlq | length > 0
+    fail_msg: "demo_hlq is not set. Set it in variables.yaml or inventory."
+
+- name: guard | demo_hlq must be upper case
+  ansible.builtin.assert:
+    that:
+      - demo_hlq == demo_hlq | upper
+    fail_msg: "demo_hlq '{{ demo_hlq }}' must be upper case."
+
+- name: guard | demo_hlq must have two to four dot-separated qualifiers
+  ansible.builtin.assert:
+    that:
+      - demo_hlq.split(".") | length >= 2
+      - demo_hlq.split(".") | length <= 4
+    fail_msg: "demo_hlq '{{ demo_hlq }}' must have two to four qualifiers separated by dots."
+
+- name: guard | demo_hlq must contain HCADEMO
+  ansible.builtin.assert:
+    that:
+      - '"HCADEMO" in demo_hlq'
+    fail_msg: "demo_hlq '{{ demo_hlq }}' must contain 'HCADEMO'."
+
+- name: guard | demo_hlq must not start with a deny-listed prefix
+  ansible.builtin.assert:
+    that:
+      - not demo_hlq.startswith(item)
+    fail_msg: >-
+      demo_hlq '{{ demo_hlq }}' starts with the deny-listed prefix '{{ item }}'
+      and is refused. It must not look like a real product qualifier.
+  loop:
+    - SYS1
+    - CEE
+    - IGY
+    - ISP
+    - DBB
+    - DEBUG
+    - EQA
+    - HUH
