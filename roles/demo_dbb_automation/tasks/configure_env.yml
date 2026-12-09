@@ -1,0 +1,25 @@
+---
+# configure_env.yml — Environment configuration step for demo_dbb_automation.
+# Authority: product_admin
+# Phase: configure / step: configure_env
+# Task 2.3 of the demo-components change.
+#
+# Writes a small dbb.env file under the demo folder to prove the
+# product_admin configure step runs and that the file is accessible to
+# later verify steps. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: dbb | configure_env | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: dbb | configure_env | write dbb.env
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/dbb/dbb.env"
+    content: |
+      # Written by demo_dbb_automation configure_env — demonstration only.
+      # In a real install this would point at the DBB install directory.
+      DBB_HOME=/usr/lpp/IBM/dbb
+      DBB_CONF={{ demo_root }}/dbb
+    mode: "0644"

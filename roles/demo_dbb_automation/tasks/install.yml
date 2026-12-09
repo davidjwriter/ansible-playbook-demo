@@ -1,0 +1,59 @@
+---
+# install.yml — Install step for demo_dbb_automation.
+# Authority: sysprog
+# Phase: install / step: install
+# Task 2.3 of the demo-components change.
+#
+# Creates the demo DBB folder structure, writes a marker file, an install
+# receipt, and copies a small member into a partitioned data set to prove
+# zos_copy works. All paths are anchored to demo_root; the data set is
+# anchored to demo_hlq. Idempotent: file and data-set creation use
+# state=present / replace=false equivalents.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: dbb | install | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: dbb | install | create demo DBB directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb"
+    state: directory
+    mode: "0755"
+
+- name: dbb | install | write confinement marker
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/dbb/.hca-demo-marker"
+    content: "demo_dbb_automation\n"
+    mode: "0644"
+    force: false
+
+- name: dbb | install | write install receipt
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/dbb/install.txt"
+    content: |
+      # Written by demo_dbb_automation install — demonstration only.
+      # This file proves the install step ran.
+      authority=sysprog
+      component=demo-dbb
+    mode: "0644"
+    force: false
+
+- name: dbb | install | allocate demo DBB PDS
+  ibm.ibm_zos_core.zos_data_set:
+    name: "{{ demo_hlq }}.DBB.INSTALL"
+    type: pds
+    state: present
+    space_primary: 1
+    space_type: trk
+    record_length: 80
+    replace: false
+
+- name: dbb | install | copy member into demo DBB PDS
+  ibm.ibm_zos_core.zos_copy:
+    content: |
+      /* Written by demo_dbb_automation install - demonstration only. */
+      /* Proves zos_copy to a PDS member under demo_hlq.              */
+    dest: "{{ demo_hlq }}.DBB.INSTALL(INSTALL)"
+    force: false

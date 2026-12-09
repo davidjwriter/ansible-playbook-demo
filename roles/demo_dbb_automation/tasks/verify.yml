@@ -1,0 +1,70 @@
+---
+# verify.yml — Verification step for demo_dbb_automation.
+# Authority: end_user
+# Phase: verify / step: verify_build
+# Task 2.3 of the demo-components change.
+#
+# Asserts that the files and PDS member written by earlier steps are present,
+# using ibm.ibm_zos_core.zos_find for the data-set assertion. Each assert is
+# independent so a failure names the missing artefact.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: dbb | verify | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: dbb | verify | assert install receipt exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/dbb/install.txt"
+  register: demo_dbb_automation_install_txt
+
+- name: dbb | verify | fail if install receipt is missing
+  ansible.builtin.assert:
+    that:
+      - demo_dbb_automation_install_txt.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/dbb/install.txt is missing.
+      Run the install step (sysprog authority) first.
+
+- name: dbb | verify | assert dbb.env exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/dbb/dbb.env"
+  register: demo_dbb_automation_env_file
+
+- name: dbb | verify | fail if dbb.env is missing
+  ansible.builtin.assert:
+    that:
+      - demo_dbb_automation_env_file.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/dbb/dbb.env is missing.
+      Run the configure_env step (product_admin authority) first.
+
+- name: dbb | verify | assert preflight facts file exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/dbb/preflight-facts.txt"
+  register: demo_dbb_automation_facts_file
+
+- name: dbb | verify | fail if preflight facts file is missing
+  ansible.builtin.assert:
+    that:
+      - demo_dbb_automation_facts_file.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/dbb/preflight-facts.txt is missing.
+      Run the preflight step (sysprog authority) first.
+
+- name: dbb | verify | find demo DBB PDS member
+  ibm.ibm_zos_core.zos_find:
+    patterns:
+      - "{{ demo_hlq }}.DBB.INSTALL"
+    resource_type: member
+    contains: "demo_dbb_automation"
+  register: demo_dbb_automation_find_result
+
+- name: dbb | verify | fail if demo DBB PDS member is missing
+  ansible.builtin.assert:
+    that:
+      - demo_dbb_automation_find_result.data_sets | length > 0
+    fail_msg: >-
+      No member matching 'demo_dbb_automation' found in {{ demo_hlq }}.DBB.INSTALL.
+      Run the install step (sysprog authority) first.

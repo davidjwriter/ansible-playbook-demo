@@ -1,0 +1,22 @@
+---
+# yamllint configuration for the demo automation repository.
+# Settings required by ansible-lint profile=production are enforced here
+# (comments-indentation: false, braces max-spaces-inside: 1,
+#  octal-values forbid both forms). See:
+# https://docs.ansible.com/projects/lint/rules/yaml/
+extends: default
+
+rules:
+  line-length:
+    max: 120
+    level: warning
+  truthy:
+    allowed-values: ["true", "false", "yes", "no"]
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  braces:
+    max-spaces-inside: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
