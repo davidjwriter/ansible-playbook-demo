@@ -1,0 +1,30 @@
+---
+# preflight_local.yml — Local preflight checks for demo_rse_api_automation.
+# Authority: local
+# Phase: preflight / step: preflight
+# Task 2.4 of the demo-components change.
+#
+# Runs on the control node (connection: local). Checks that the required
+# variables are defined and prints a summary message. Writes nothing on z/OS.
+# gather_facts: false is set at the play level (the engine's stage plays do this).
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | preflight_local | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: rse-api | preflight_local | assert rse_port is defined
+  ansible.builtin.assert:
+    that:
+      - rse_port is defined
+      - rse_port | string | length > 0
+    fail_msg: >-
+      rse_port is not set. Set it in variables.yaml before running the
+      RSE API component.
+
+- name: rse-api | preflight_local | print preflight summary
+  ansible.builtin.debug:
+    msg: >-
+      demo_rse_api_automation preflight — demonstration only.
+      demo_root={{ demo_root }}  demo_hlq={{ demo_hlq }}  rse_port={{ rse_port }}

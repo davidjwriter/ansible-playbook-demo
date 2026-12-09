@@ -1,0 +1,83 @@
+---
+# verify.yml — Verification step for demo_rse_api_automation.
+# Authority: end_user
+# Phase: verify / step: verify
+# Task 2.4 of the demo-components change.
+#
+# Asserts that the files and data set written by earlier steps are present,
+# and that the manual certificate step was acknowledged. Uses
+# ibm.ibm_zos_core.zos_find for the data-set assertion.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | verify | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: rse-api | verify | assert install receipt exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/rse-api/install.txt"
+  register: demo_rse_api_automation_install_txt
+
+- name: rse-api | verify | fail if install receipt is missing
+  ansible.builtin.assert:
+    that:
+      - demo_rse_api_automation_install_txt.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/rse-api/install.txt is missing.
+      Run the install step (sysprog authority) first.
+
+- name: rse-api | verify | assert security receipt exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/rse-api/security.txt"
+  register: demo_rse_api_automation_security_txt
+
+- name: rse-api | verify | fail if security receipt is missing
+  ansible.builtin.assert:
+    that:
+      - demo_rse_api_automation_security_txt.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/rse-api/security.txt is missing.
+      Run the configure_security step (security_admin authority) first.
+
+- name: rse-api | verify | assert rseapi.env exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/rse-api/rseapi.env"
+  register: demo_rse_api_automation_env_file
+
+- name: rse-api | verify | fail if rseapi.env is missing
+  ansible.builtin.assert:
+    that:
+      - demo_rse_api_automation_env_file.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/rse-api/rseapi.env is missing.
+      Run the configure_env step (product_admin authority) first.
+
+- name: rse-api | verify | assert certificate acknowledgement file exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/rse-api/certificate.done"
+  register: demo_rse_api_automation_cert_done
+
+- name: rse-api | verify | fail if certificate.done is missing
+  ansible.builtin.assert:
+    that:
+      - demo_rse_api_automation_cert_done.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/rse-api/certificate.done is missing.
+      Complete the manual connect_certificate step: create this file
+      under {{ demo_root }}/rse-api/ to acknowledge the certificate step.
+
+- name: rse-api | verify | find demo RSE API data set
+  ibm.ibm_zos_core.zos_find:
+    patterns:
+      - "{{ demo_hlq }}.RSEAPI.INSTALL"
+    resource_type: data_set
+  register: demo_rse_api_automation_find_result
+
+- name: rse-api | verify | fail if demo RSE API data set is missing
+  ansible.builtin.assert:
+    that:
+      - demo_rse_api_automation_find_result.data_sets | length > 0
+    fail_msg: >-
+      {{ demo_hlq }}.RSEAPI.INSTALL not found.
+      Run the install step (sysprog authority) first.

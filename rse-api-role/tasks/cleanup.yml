@@ -1,0 +1,64 @@
+---
+# cleanup.yml — Cleanup step for demo_rse_api_automation.
+# Authority: sysprog
+# Phase: n/a — not in the manifests (design D-5); called by the live harness only.
+# Task 2.4 of the demo-components change.
+#
+# Removes only the exact files, folder and data set that install and configure
+# steps created. Requires the marker file (.hca-demo-marker) to be present.
+# Never removes demo_root itself. Idempotent: missing targets are ignored.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | cleanup | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: rse-api | cleanup | check that the demo marker file is present
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/rse-api/.hca-demo-marker"
+  register: demo_rse_api_automation_marker
+
+- name: rse-api | cleanup | refuse to clean up without the marker
+  ansible.builtin.assert:
+    that:
+      - demo_rse_api_automation_marker.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/rse-api/.hca-demo-marker is absent.
+      Refusing to clean up: the install step may not have run, or this is
+      not a demo folder created by demo_rse_api_automation.
+
+- name: rse-api | cleanup | remove install receipt
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api/install.txt"
+    state: absent
+
+- name: rse-api | cleanup | remove security receipt
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api/security.txt"
+    state: absent
+
+- name: rse-api | cleanup | remove rseapi.env
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api/rseapi.env"
+    state: absent
+
+- name: rse-api | cleanup | remove certificate acknowledgement file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api/certificate.done"
+    state: absent
+
+- name: rse-api | cleanup | remove marker file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api/.hca-demo-marker"
+    state: absent
+
+- name: rse-api | cleanup | remove demo RSE API directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api"
+    state: absent
+
+- name: rse-api | cleanup | delete demo RSE API data set
+  ibm.ibm_zos_core.zos_data_set:
+    name: "{{ demo_hlq }}.RSEAPI.INSTALL"
+    state: absent

@@ -1,0 +1,26 @@
+---
+# configure_security.yml — Security configuration step for demo_rse_api_automation.
+# Authority: security_admin
+# Phase: configure / step: configure_security
+# Task 2.4 of the demo-components change.
+#
+# Writes security.txt under the demo folder to prove the security_admin
+# configure step runs. This step is listed as a depends_on target by the
+# demo-debugger component (design D-3), so it must exist and produce a
+# checkable artefact. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | configure_security | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: rse-api | configure_security | write security receipt
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/rse-api/security.txt"
+    content: |
+      # Written by demo_rse_api_automation configure_security — demonstration only.
+      # In a real install this step would apply RACF profiles for RSE API.
+      authority=security_admin
+      component=demo-rse-api
+    mode: "0644"

@@ -1,0 +1,25 @@
+---
+# configure_env.yml — Environment configuration step for demo_rse_api_automation.
+# Authority: product_admin
+# Phase: configure / step: configure_env
+# Task 2.4 of the demo-components change.
+#
+# Writes rseapi.env under the demo folder with the rse_port value.
+# Idempotent (overwrites on change because rse_port could be updated).
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | configure_env | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: rse-api | configure_env | write rseapi.env
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/rse-api/rseapi.env"
+    content: |
+      # Written by demo_rse_api_automation configure_env — demonstration only.
+      # In a real install this would configure the RSE API server environment.
+      RSE_API_HOME=/usr/lpp/IBM/rseapi
+      RSE_API_PORT={{ rse_port }}
+      RSE_API_CONF={{ demo_root }}/rse-api
+    mode: "0644"
