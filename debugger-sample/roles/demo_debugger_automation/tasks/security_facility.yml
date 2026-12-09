@@ -27,7 +27,9 @@
       # Written by demo_debugger_automation security_facility — demonstration only.
       # In a real install this step would apply RACF facility classes for the Debugger.
       # This step depends on demo-rse-api:configure_security having completed first.
-      authority=security_admin
       component=demo-debugger
+      step=security_facility
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
       depends_on=demo-rse-api:configure_security
     mode: "0644"

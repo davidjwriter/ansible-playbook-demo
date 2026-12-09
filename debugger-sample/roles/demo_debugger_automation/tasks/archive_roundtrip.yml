@@ -34,8 +34,10 @@
     content: |
       # Written by demo_debugger_automation archive_roundtrip — demonstration only.
       # This file is packed and unpacked to prove zos_archive and zos_unarchive.
-      authority=sysprog
       component=demo-debugger
+      step=archive_roundtrip
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"
 
 - name: debugger | archive_roundtrip | create archive destination directory

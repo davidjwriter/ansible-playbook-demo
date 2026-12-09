@@ -31,4 +31,8 @@
       # Written by demo_dbb_automation preflight — demonstration only.
       zoau_version={{ demo_dbb_automation_facts.ansible_facts.ansible_zoau_version | default('unknown') }}
       python_version={{ demo_dbb_automation_facts.ansible_facts.ansible_python_version | default('unknown') }}
+      component=demo-dbb
+      step=preflight
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"

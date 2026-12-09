@@ -21,6 +21,8 @@
     content: |
       # Written by demo_rse_api_automation configure_security — demonstration only.
       # In a real install this step would apply RACF profiles for RSE API.
-      authority=security_admin
       component=demo-rse-api
+      step=configure_security
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"

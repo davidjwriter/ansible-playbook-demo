@@ -20,4 +20,8 @@
       # In a real install this would configure the Debugger profile environment.
       EQA_HOME=/usr/lpp/IBM/debug
       EQA_CONF={{ demo_root }}/debugger/config
+      component=demo-debugger
+      step=product_env
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"

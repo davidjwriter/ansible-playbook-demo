@@ -20,8 +20,10 @@
     content: |
       # Written by demo_debugger_automation start_servers — demonstration only.
       # In a real install this step would start the Debugger address spaces.
-      authority=sysprog
       component=demo-debugger
+      step=start_servers
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"
 
 - name: debugger | start_servers | issue operator display command

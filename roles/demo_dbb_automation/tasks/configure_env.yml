@@ -22,4 +22,8 @@
       # In a real install this would point at the DBB install directory.
       DBB_HOME=/usr/lpp/IBM/dbb
       DBB_CONF={{ demo_root }}/dbb
+      component=demo-dbb
+      step=configure_env
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"

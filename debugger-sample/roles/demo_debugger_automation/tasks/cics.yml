@@ -20,7 +20,9 @@
     content: |
       # Written by demo_debugger_automation cics — demonstration only.
       # In a real install this step would apply the CICS-specific Debugger configuration.
-      authority=cics_admin
       component=demo-debugger
+      step=cics
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
       subsystem=cics
     mode: "0644"

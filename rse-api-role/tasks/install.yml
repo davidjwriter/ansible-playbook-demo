@@ -33,8 +33,10 @@
     content: |
       # Written by demo_rse_api_automation install — demonstration only.
       # This file proves the install step ran.
-      authority=sysprog
       component=demo-rse-api
+      step=install
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
     mode: "0644"
     force: false
 
