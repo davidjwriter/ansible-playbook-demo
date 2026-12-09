@@ -1,0 +1,37 @@
+---
+# start_servers.yml — Server start step for demo_debugger_automation.
+# Authority: sysprog
+# Phase: configure / step: start_servers
+# Task 2.5 of the demo-components change.
+#
+# Writes a "started" receipt file and issues a z/OS operator display command
+# (D T) using ibm.ibm_zos_core.zos_operator to prove operator interaction
+# works. The display command is read-only and harmless. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | start_servers | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | start_servers | write server started receipt
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/config/started.txt"
+    content: |
+      # Written by demo_debugger_automation start_servers — demonstration only.
+      # In a real install this step would start the Debugger address spaces.
+      authority=sysprog
+      component=demo-debugger
+    mode: "0644"
+
+- name: debugger | start_servers | issue operator display command
+  ibm.ibm_zos_core.zos_operator:
+    cmd: "D T"
+    verbose: false
+  register: demo_debugger_automation_dt_result
+
+- name: debugger | start_servers | print operator response
+  ansible.builtin.debug:
+    msg: >-
+      Operator D T response (demonstration — proves zos_operator works):
+      {{ demo_debugger_automation_dt_result.content | default('no output') }}

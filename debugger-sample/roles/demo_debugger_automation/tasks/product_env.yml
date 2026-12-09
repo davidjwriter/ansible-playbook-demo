@@ -1,0 +1,23 @@
+---
+# product_env.yml — Product environment configuration for demo_debugger_automation.
+# Authority: product_admin
+# Phase: configure / step: product_env
+# Task 2.5 of the demo-components change.
+#
+# Writes eqaprof.env under the demo folder. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | product_env | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | product_env | write eqaprof.env
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/config/eqaprof.env"
+    content: |
+      # Written by demo_debugger_automation product_env — demonstration only.
+      # In a real install this would configure the Debugger profile environment.
+      EQA_HOME=/usr/lpp/IBM/debug
+      EQA_CONF={{ demo_root }}/debugger/config
+    mode: "0644"

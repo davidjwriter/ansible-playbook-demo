@@ -1,0 +1,24 @@
+---
+# main.yml — Entry-point guard for demo_debugger_automation.
+# Task 2.5 of the demo-components change.
+#
+# This file is intentionally not a usable entry point. The engine generates
+# stage files that call specific task files via tasks_from:. Calling main.yml
+# directly is a mistake. It fails fast and prints the available task files.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | main | this file is not an entry point
+  ansible.builtin.fail:
+    msg: >-
+      Do not call demo_debugger_automation via its main.yml.
+      Use tasks_from: with one of the following task files:
+        preflight.yml          — authority: local
+        archive_roundtrip.yml  — authority: sysprog
+        security_facility.yml  — authority: security_admin
+        product_env.yml        — authority: product_admin
+        start_servers.yml      — authority: sysprog
+        cics.yml               — authority: cics_admin  (subsystems: [cics])
+        ivp.yml                — authority: end_user
+        cleanup.yml            — authority: sysprog (harness only, not in manifests)
+      The engine's generated stage files use tasks_from: automatically.

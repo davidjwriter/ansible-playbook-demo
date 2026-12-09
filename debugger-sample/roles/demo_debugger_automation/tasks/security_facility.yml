@@ -1,0 +1,33 @@
+---
+# security_facility.yml — Security facility configuration for demo_debugger_automation.
+# Authority: security_admin
+# Phase: configure / step: security_facility
+# Task 2.5 of the demo-components change.
+#
+# Depends on demo-rse-api:configure_security (design D-3). Writes a file that
+# records the cross-component dependency was satisfied. The harness verifies
+# security.txt from rse-api is present before this step runs. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | security_facility | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | security_facility | create debugger config directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/config"
+    state: directory
+    mode: "0755"
+
+- name: debugger | security_facility | write security facility receipt
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/config/security_facility.txt"
+    content: |
+      # Written by demo_debugger_automation security_facility — demonstration only.
+      # In a real install this step would apply RACF facility classes for the Debugger.
+      # This step depends on demo-rse-api:configure_security having completed first.
+      authority=security_admin
+      component=demo-debugger
+      depends_on=demo-rse-api:configure_security
+    mode: "0644"

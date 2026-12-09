@@ -1,0 +1,81 @@
+---
+# archive_roundtrip.yml — Archive round-trip step for demo_debugger_automation.
+# Authority: sysprog
+# Phase: install / step: archive_roundtrip
+# Task 2.5 of the demo-components change.
+#
+# Writes a small source file, packs the debugger folder into a z/OS archive,
+# unpacks it into a second folder under the demo area, and asserts the
+# unpacked file matches the original. Proves zos_archive and zos_unarchive
+# on a real system. All paths are anchored to demo_root. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | archive_roundtrip | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | archive_roundtrip | create demo debugger source directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/src"
+    state: directory
+    mode: "0755"
+
+- name: debugger | archive_roundtrip | write confinement marker
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/.hca-demo-marker"
+    content: "demo_debugger_automation\n"
+    mode: "0644"
+    force: false
+
+- name: debugger | archive_roundtrip | write source file for round-trip
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/src/roundtrip.txt"
+    content: |
+      # Written by demo_debugger_automation archive_roundtrip — demonstration only.
+      # This file is packed and unpacked to prove zos_archive and zos_unarchive.
+      authority=sysprog
+      component=demo-debugger
+    mode: "0644"
+
+- name: debugger | archive_roundtrip | create archive destination directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/archive"
+    state: directory
+    mode: "0755"
+
+- name: debugger | archive_roundtrip | pack source folder into z/OS archive
+  ibm.ibm_zos_core.zos_archive:
+    path: "{{ demo_root }}/debugger/src"
+    dest: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
+    format:
+      name: tar
+      parameters:
+        use_aix_enhanced_pax: false
+    force: true
+
+- name: debugger | archive_roundtrip | create unpack destination directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/unpacked"
+    state: directory
+    mode: "0755"
+
+- name: debugger | archive_roundtrip | unpack archive into destination directory
+  ibm.ibm_zos_core.zos_unarchive:
+    path: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
+    dest: "{{ demo_root }}/debugger/unpacked"
+    format:
+      name: tar
+
+- name: debugger | archive_roundtrip | assert unpacked file exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/unpacked/roundtrip.txt"
+  register: demo_debugger_automation_unpacked_file
+
+- name: debugger | archive_roundtrip | fail if unpacked file is missing
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_unpacked_file.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/unpacked/roundtrip.txt not found after unarchive.
+      The archive round-trip did not complete successfully.

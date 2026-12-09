@@ -1,0 +1,26 @@
+---
+# cics.yml — CICS subsystem configuration step for demo_debugger_automation.
+# Authority: cics_admin
+# Phase: configure / step: cics
+# Subsystems: cics (subsystems: [cics] in the manifest — design D-3)
+# Task 2.5 of the demo-components change.
+#
+# Writes a cics.txt file under the demo folder to prove the cics_admin step
+# runs when the CICS subsystem is selected. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | cics | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | cics | write CICS configuration receipt
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/config/cics.txt"
+    content: |
+      # Written by demo_debugger_automation cics — demonstration only.
+      # In a real install this step would apply the CICS-specific Debugger configuration.
+      authority=cics_admin
+      component=demo-debugger
+      subsystem=cics
+    mode: "0644"

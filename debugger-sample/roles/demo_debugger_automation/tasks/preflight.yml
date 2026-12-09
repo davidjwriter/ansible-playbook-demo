@@ -1,0 +1,32 @@
+---
+# preflight.yml — Local preflight checks for demo_debugger_automation.
+# Authority: local
+# Phase: preflight / step: preflight
+# Task 2.5 of the demo-components change.
+#
+# Runs on the control node (connection: local). Checks that required variables
+# are defined and prints a summary message. Writes nothing on z/OS.
+# gather_facts: false is set at the play level (the engine's stage plays do this).
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | preflight | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | preflight | assert required variables are defined
+  ansible.builtin.assert:
+    that:
+      - demo_root is defined
+      - demo_root | length > 0
+      - demo_hlq is defined
+      - demo_hlq | length > 0
+    fail_msg: >-
+      demo_root and demo_hlq must both be set before running the
+      Debugger component. Set them in variables.yaml.
+
+- name: debugger | preflight | print preflight summary
+  ansible.builtin.debug:
+    msg: >-
+      demo_debugger_automation preflight — demonstration only.
+      demo_root={{ demo_root }}  demo_hlq={{ demo_hlq }}
