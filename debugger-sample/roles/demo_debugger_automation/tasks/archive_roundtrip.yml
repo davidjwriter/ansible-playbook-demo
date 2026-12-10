@@ -51,7 +51,7 @@
     src: "{{ demo_root }}/debugger/src/roundtrip.txt"
     dest: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
     format:
-      type: tar
+      type: gz
     force: true
 
 - name: debugger | archive_roundtrip | create unpack destination directory
@@ -65,7 +65,7 @@
     src: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
     dest: "{{ demo_root }}/debugger/unpacked"
     format:
-      type: tar
+      type: gz
 
 - name: debugger | archive_roundtrip | assert unpacked file exists
   ansible.builtin.stat:
