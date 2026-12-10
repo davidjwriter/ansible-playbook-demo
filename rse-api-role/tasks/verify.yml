@@ -71,7 +71,8 @@
   ibm.ibm_zos_core.zos_find:
     patterns:
       - "{{ demo_hlq }}.RSEAPI.INSTALL"
-    resource_type: data_set
+    resource_type:
+      - nonvsam
   register: demo_rse_api_automation_find_result
 
 - name: rse-api | verify | fail if demo RSE API data set is missing

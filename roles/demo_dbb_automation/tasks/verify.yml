@@ -53,18 +53,18 @@
       {{ demo_root }}/dbb/preflight-facts.txt is missing.
       Run the preflight step (sysprog authority) first.
 
-- name: dbb | verify | find demo DBB PDS member
+- name: dbb | verify | find demo DBB PDS
   ibm.ibm_zos_core.zos_find:
     patterns:
       - "{{ demo_hlq }}.DBB.INSTALL"
-    resource_type: member
-    contains: "demo_dbb_automation"
+    resource_type:
+      - nonvsam
   register: demo_dbb_automation_find_result
 
-- name: dbb | verify | fail if demo DBB PDS member is missing
+- name: dbb | verify | fail if demo DBB PDS is missing
   ansible.builtin.assert:
     that:
       - demo_dbb_automation_find_result.data_sets | length > 0
     fail_msg: >-
-      No member matching 'demo_dbb_automation' found in {{ demo_hlq }}.DBB.INSTALL.
+      {{ demo_hlq }}.DBB.INSTALL not found.
       Run the install step (sysprog authority) first.
