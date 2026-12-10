@@ -64,6 +64,7 @@
   ibm.ibm_zos_core.zos_unarchive:
     src: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
     dest: "{{ demo_root }}/debugger/unpacked"
+    remote_src: true
     format:
       type: gz
 
