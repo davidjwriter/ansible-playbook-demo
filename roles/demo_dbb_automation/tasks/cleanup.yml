@@ -6,7 +6,7 @@
 #
 # Removes only the exact files, folder and data set that install and configure
 # steps created. Never removes demo_root itself or uses a recursive delete of
-# the root. Requires the marker file (.hca-demo-marker) to be present — if it
+# the root. Requires the marker file (hca-demo-marker.txt) to be present — if it
 # is missing this play refuses to run (proves the guard stopped a re-run after
 # a failed install that wrote nothing). Idempotent: missing targets are ignored.
 #
@@ -18,7 +18,7 @@
 
 - name: dbb | cleanup | check that the demo marker file is present
   ansible.builtin.stat:
-    path: "{{ demo_root }}/dbb/.hca-demo-marker"
+    path: "{{ demo_root }}/dbb/hca-demo-marker.txt"
   register: demo_dbb_automation_marker
 
 - name: dbb | cleanup | refuse to clean up without the marker
@@ -26,7 +26,7 @@
     that:
       - demo_dbb_automation_marker.stat.exists
     fail_msg: >-
-      {{ demo_root }}/dbb/.hca-demo-marker is absent.
+      {{ demo_root }}/dbb/hca-demo-marker.txt is absent.
       Refusing to clean up: the install step may not have run, or this is
       not a demo folder created by demo_dbb_automation.
 
@@ -47,7 +47,7 @@
 
 - name: dbb | cleanup | remove marker file
   ansible.builtin.file:
-    path: "{{ demo_root }}/dbb/.hca-demo-marker"
+    path: "{{ demo_root }}/dbb/hca-demo-marker.txt"
     state: absent
 
 - name: dbb | cleanup | remove demo DBB directory

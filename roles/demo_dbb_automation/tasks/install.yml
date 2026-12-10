@@ -24,7 +24,7 @@
 
 - name: dbb | install | write confinement marker
   ansible.builtin.copy:
-    dest: "{{ demo_root }}/dbb/.hca-demo-marker"
+    dest: "{{ demo_root }}/dbb/hca-demo-marker.txt"
     content: "demo_dbb_automation\n"
     mode: "0644"
     force: false

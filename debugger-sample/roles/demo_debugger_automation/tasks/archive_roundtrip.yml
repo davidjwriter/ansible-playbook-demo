@@ -23,7 +23,7 @@
 
 - name: debugger | archive_roundtrip | write confinement marker
   ansible.builtin.copy:
-    dest: "{{ demo_root }}/debugger/.hca-demo-marker"
+    dest: "{{ demo_root }}/debugger/hca-demo-marker.txt"
     content: "demo_debugger_automation\n"
     mode: "0644"
     force: false

@@ -22,7 +22,7 @@
 
 - name: rse-api | install | write confinement marker
   ansible.builtin.copy:
-    dest: "{{ demo_root }}/rse-api/.hca-demo-marker"
+    dest: "{{ demo_root }}/rse-api/hca-demo-marker.txt"
     content: "demo_rse_api_automation\n"
     mode: "0644"
     force: false

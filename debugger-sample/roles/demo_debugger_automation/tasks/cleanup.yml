@@ -5,7 +5,7 @@
 # Task 2.5 of the demo-components change.
 #
 # Removes only the exact files and folders that this role's steps created.
-# Requires the marker file (.hca-demo-marker) to be present. Never removes
+# Requires the marker file (hca-demo-marker.txt) to be present. Never removes
 # demo_root itself. Idempotent: missing targets are ignored.
 #
 # No hosts:, vars_files:, collections:, pause or prompt in this file.
@@ -16,7 +16,7 @@
 
 - name: debugger | cleanup | check that the demo marker file is present
   ansible.builtin.stat:
-    path: "{{ demo_root }}/debugger/.hca-demo-marker"
+    path: "{{ demo_root }}/debugger/hca-demo-marker.txt"
   register: demo_debugger_automation_marker
 
 - name: debugger | cleanup | refuse to clean up without the marker
@@ -24,7 +24,7 @@
     that:
       - demo_debugger_automation_marker.stat.exists
     fail_msg: >-
-      {{ demo_root }}/debugger/.hca-demo-marker is absent.
+      {{ demo_root }}/debugger/hca-demo-marker.txt is absent.
       Refusing to clean up: the archive_roundtrip step may not have run,
       or this is not a demo folder created by demo_debugger_automation.
 
@@ -85,7 +85,7 @@
 
 - name: debugger | cleanup | remove marker file
   ansible.builtin.file:
-    path: "{{ demo_root }}/debugger/.hca-demo-marker"
+    path: "{{ demo_root }}/debugger/hca-demo-marker.txt"
     state: absent
 
 - name: debugger | cleanup | remove demo debugger directory
