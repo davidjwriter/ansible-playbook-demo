@@ -48,12 +48,10 @@
 
 - name: debugger | archive_roundtrip | pack source folder into z/OS archive
   ibm.ibm_zos_core.zos_archive:
-    path: "{{ demo_root }}/debugger/src"
+    src: "{{ demo_root }}/debugger/src/roundtrip.txt"
     dest: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
     format:
-      name: tar
-      parameters:
-        use_aix_enhanced_pax: false
+      type: tar
     force: true
 
 - name: debugger | archive_roundtrip | create unpack destination directory
@@ -64,10 +62,10 @@
 
 - name: debugger | archive_roundtrip | unpack archive into destination directory
   ibm.ibm_zos_core.zos_unarchive:
-    path: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
+    src: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
     dest: "{{ demo_root }}/debugger/unpacked"
     format:
-      name: tar
+      type: tar
 
 - name: debugger | archive_roundtrip | assert unpacked file exists
   ansible.builtin.stat:

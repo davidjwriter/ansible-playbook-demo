@@ -37,3 +37,17 @@
     msg: >-
       Operator D T response (demonstration — proves zos_operator works):
       {{ demo_debugger_automation_dt_result.content | default('no output') }}
+
+- name: debugger | start_servers | write parmlib acknowledgement (offline simulation)
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/debugger/parmlib.done"
+    content: |
+      # Written by demo_debugger_automation start_servers (offline simulation).
+      # On a live z/OS system the customer creates this file manually
+      # after completing the manual_parmlib step.
+      component=demo-debugger
+      step=parmlib
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
+    mode: "0644"
+    force: false
