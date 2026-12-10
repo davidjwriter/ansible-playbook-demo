@@ -52,13 +52,17 @@
     dest: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
     format:
       type: gz
-    force: true
 
 - name: debugger | archive_roundtrip | create unpack destination directory
   ansible.builtin.file:
     path: "{{ demo_root }}/debugger/unpacked"
     state: directory
     mode: "0755"
+
+- name: debugger | archive_roundtrip | check if unpacked file already exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/unpacked/roundtrip.txt"
+  register: demo_debugger_automation_unpacked_precheck
 
 - name: debugger | archive_roundtrip | unpack archive into destination directory
   ibm.ibm_zos_core.zos_unarchive:
@@ -67,6 +71,7 @@
     remote_src: true
     format:
       type: gz
+  when: not demo_debugger_automation_unpacked_precheck.stat.exists
 
 - name: debugger | archive_roundtrip | assert unpacked file exists
   ansible.builtin.stat:

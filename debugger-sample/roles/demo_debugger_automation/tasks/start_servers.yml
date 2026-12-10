@@ -31,6 +31,7 @@
     cmd: "D T"
     verbose: false
   register: demo_debugger_automation_dt_result
+  changed_when: false
 
 - name: debugger | start_servers | print operator response
   ansible.builtin.debug:
