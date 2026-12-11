@@ -1,0 +1,94 @@
+---
+# cleanup.yml — Cleanup step for demo_debugger_automation.
+# Authority: sysprog
+# Phase: n/a — not in the manifests (design D-5); called by the live harness only.
+# Task 2.5 of the demo-components change.
+#
+# Removes only the exact files and folders that this role's steps created.
+# Requires the marker file (hca-demo-marker.txt) to be present. Never removes
+# demo_root itself. Idempotent: missing targets are ignored.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | cleanup | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | cleanup | check that the demo marker file is present
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/hca-demo-marker.txt"
+  register: demo_debugger_automation_marker
+
+- name: debugger | cleanup | refuse to clean up without the marker
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_marker.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/hca-demo-marker.txt is absent.
+      Refusing to clean up: the archive_roundtrip step may not have run,
+      or this is not a demo folder created by demo_debugger_automation.
+
+- name: debugger | cleanup | remove round-trip source file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/src/roundtrip.txt"
+    state: absent
+
+- name: debugger | cleanup | remove source directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/src"
+    state: absent
+
+- name: debugger | cleanup | remove archive file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/archive/roundtrip.tar.gz"
+    state: absent
+
+- name: debugger | cleanup | remove archive directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/archive"
+    state: absent
+
+- name: debugger | cleanup | remove unpacked directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/unpacked"
+    state: absent
+
+- name: debugger | cleanup | remove security facility receipt
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/config/security_facility.txt"
+    state: absent
+
+- name: debugger | cleanup | remove eqaprof.env
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/config/eqaprof.env"
+    state: absent
+
+- name: debugger | cleanup | remove started receipt
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/config/started.txt"
+    state: absent
+
+- name: debugger | cleanup | remove cics receipt
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/config/cics.txt"
+    state: absent
+
+- name: debugger | cleanup | remove config directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/config"
+    state: absent
+
+- name: debugger | cleanup | remove parmlib acknowledgement
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/parmlib.done"
+    state: absent
+
+- name: debugger | cleanup | remove marker file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger/hca-demo-marker.txt"
+    state: absent
+
+- name: debugger | cleanup | remove demo debugger directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/debugger"
+    state: absent

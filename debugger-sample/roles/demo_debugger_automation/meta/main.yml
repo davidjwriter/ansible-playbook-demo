@@ -1,0 +1,18 @@
+---
+# meta/main.yml — Role metadata for demo_debugger_automation.
+# Task 2.5 of the demo-components change.
+galaxy_info:
+  role_name: demo_debugger_automation
+  author: IBM Bob AI
+  description: >-
+    Demonstration automation for HCA 2.0 — Debugger component.
+    Proves the engine's git-source-with-path, zos_archive, zos_unarchive
+    and zos_operator paths. Touches only the demo folder and qualifier.
+    Not a real Debugger installer.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: GenericLinux
+      versions:
+        - all
+dependencies: []

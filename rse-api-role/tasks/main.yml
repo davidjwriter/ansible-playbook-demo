@@ -1,0 +1,22 @@
+---
+# main.yml — Entry-point guard for demo_rse_api_automation.
+# Task 2.4 of the demo-components change.
+#
+# This file is intentionally not a usable entry point. The engine generates
+# stage files that call specific task files via tasks_from:. Calling main.yml
+# directly is a mistake. It fails fast and prints the available task files.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | main | this file is not an entry point
+  ansible.builtin.fail:
+    msg: >-
+      Do not call demo_rse_api_automation via its main.yml.
+      Use tasks_from: with one of the following task files:
+        preflight_local.yml   — authority: local
+        install.yml           — authority: sysprog
+        configure_security.yml— authority: security_admin
+        configure_env.yml     — authority: product_admin
+        verify.yml            — authority: end_user
+        cleanup.yml           — authority: sysprog (harness only, not in manifests)
+      The engine's generated stage files use tasks_from: automatically.

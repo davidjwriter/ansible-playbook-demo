@@ -1,0 +1,65 @@
+---
+# install.yml — Install step for demo_rse_api_automation.
+# Authority: sysprog
+# Phase: install / step: install
+# Task 2.4 of the demo-components change.
+#
+# Creates the demo RSE API folder structure, writes a marker file, an install
+# receipt, and allocates a data set to prove zos_data_set works. All paths are
+# anchored to demo_root; the data set is anchored to demo_hlq. Idempotent.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: rse-api | install | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: rse-api | install | create demo RSE API directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/rse-api"
+    state: directory
+    mode: "0755"
+
+- name: rse-api | install | write confinement marker
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/rse-api/hca-demo-marker.txt"
+    content: "demo_rse_api_automation\n"
+    mode: "0644"
+    force: false
+
+- name: rse-api | install | write install receipt
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/rse-api/install.txt"
+    content: |
+      # Written by demo_rse_api_automation install — demonstration only.
+      # This file proves the install step ran.
+      component=demo-rse-api
+      step=install
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
+    mode: "0644"
+    force: false
+
+- name: rse-api | install | allocate demo RSE API sequential data set
+  ibm.ibm_zos_core.zos_data_set:
+    name: "{{ demo_hlq }}.RSEAPI.INSTALL"
+    type: seq
+    state: present
+    space_primary: 1
+    space_type: trk
+    record_length: 80
+    replace: false
+
+- name: rse-api | install | write certificate acknowledgement (offline simulation)
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/rse-api/certificate.done"
+    content: |
+      # Written by demo_rse_api_automation install (offline simulation).
+      # On a live z/OS system the customer creates this file manually
+      # after completing the connect_certificate step.
+      component=demo-rse-api
+      step=certificate
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
+    mode: "0644"
+    force: false

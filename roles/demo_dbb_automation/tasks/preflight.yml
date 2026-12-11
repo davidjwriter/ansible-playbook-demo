@@ -1,0 +1,38 @@
+---
+# preflight.yml — Preflight checks and system fact collection for demo_dbb_automation.
+# Authority: sysprog
+# Phase: preflight / step: preflight
+# Task 2.3 of the demo-components change.
+#
+# Reads z/OS system facts via ibm.ibm_zos_core.zos_gather_facts and writes the
+# ZOAU version to a file under the demo folder so later stages can confirm it.
+# gather_facts: false is set at the play level (the engine's stage plays do this).
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: dbb | preflight | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: dbb | preflight | ensure demo directory exists
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb"
+    state: directory
+    mode: "0755"
+
+- name: dbb | preflight | gather z/OS system facts
+  ibm.ibm_zos_core.zos_gather_facts:
+  register: demo_dbb_automation_facts
+
+- name: dbb | preflight | write ZOAU version to facts file
+  ansible.builtin.copy:
+    dest: "{{ demo_root }}/dbb/preflight-facts.txt"
+    content: |
+      # Written by demo_dbb_automation preflight — demonstration only.
+      zoau_version={{ demo_dbb_automation_facts.ansible_facts.ansible_zoau_version | default('unknown') }}
+      python_version={{ demo_dbb_automation_facts.ansible_facts.ansible_python_version | default('unknown') }}
+      component=demo-dbb
+      step=preflight
+      authority={{ group_names | select('match', '^authority_') | first | default('authority_local') | replace('authority_', '') }}
+      user={{ ansible_user }}
+    mode: "0644"

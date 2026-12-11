@@ -1,0 +1,61 @@
+---
+# cleanup.yml — Cleanup step for demo_dbb_automation.
+# Authority: sysprog
+# Phase: n/a — not in the manifests (design D-5); called by the live harness only.
+# Task 2.3 of the demo-components change.
+#
+# Removes only the exact files, folder and data set that install and configure
+# steps created. Never removes demo_root itself or uses a recursive delete of
+# the root. Requires the marker file (hca-demo-marker.txt) to be present — if it
+# is missing this play refuses to run (proves the guard stopped a re-run after
+# a failed install that wrote nothing). Idempotent: missing targets are ignored.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: dbb | cleanup | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: dbb | cleanup | check that the demo marker file is present
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/dbb/hca-demo-marker.txt"
+  register: demo_dbb_automation_marker
+
+- name: dbb | cleanup | refuse to clean up without the marker
+  ansible.builtin.assert:
+    that:
+      - demo_dbb_automation_marker.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/dbb/hca-demo-marker.txt is absent.
+      Refusing to clean up: the install step may not have run, or this is
+      not a demo folder created by demo_dbb_automation.
+
+- name: dbb | cleanup | remove install receipt
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb/install.txt"
+    state: absent
+
+- name: dbb | cleanup | remove preflight facts file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb/preflight-facts.txt"
+    state: absent
+
+- name: dbb | cleanup | remove dbb.env
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb/dbb.env"
+    state: absent
+
+- name: dbb | cleanup | remove marker file
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb/hca-demo-marker.txt"
+    state: absent
+
+- name: dbb | cleanup | remove demo DBB directory
+  ansible.builtin.file:
+    path: "{{ demo_root }}/dbb"
+    state: absent
+
+- name: dbb | cleanup | delete demo DBB PDS
+  ibm.ibm_zos_core.zos_data_set:
+    name: "{{ demo_hlq }}.DBB.INSTALL"
+    state: absent

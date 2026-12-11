@@ -1,0 +1,81 @@
+---
+# ivp.yml — Installation Verification Program step for demo_debugger_automation.
+# Authority: end_user
+# Phase: verify / step: ivp
+# Task 2.5 of the demo-components change.
+#
+# Asserts that all files written by earlier steps are present, including the
+# manual parmlib acknowledgement file (parmlib.done). No ibm.ibm_zos_core use
+# here — the files are USS files checked with ansible.builtin.stat.
+#
+# No hosts:, vars_files:, collections:, pause or prompt in this file.
+
+- name: debugger | ivp | guard
+  ansible.builtin.include_tasks:
+    file: _guard.yml
+
+- name: debugger | ivp | assert archive round-trip file exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/unpacked/roundtrip.txt"
+  register: demo_debugger_automation_roundtrip_file
+
+- name: debugger | ivp | fail if round-trip file is missing
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_roundtrip_file.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/unpacked/roundtrip.txt is missing.
+      Run the archive_roundtrip step (sysprog authority) first.
+
+- name: debugger | ivp | assert security facility receipt exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/config/security_facility.txt"
+  register: demo_debugger_automation_security_txt
+
+- name: debugger | ivp | fail if security facility receipt is missing
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_security_txt.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/config/security_facility.txt is missing.
+      Run the security_facility step (security_admin authority) first.
+
+- name: debugger | ivp | assert eqaprof.env exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/config/eqaprof.env"
+  register: demo_debugger_automation_env_file
+
+- name: debugger | ivp | fail if eqaprof.env is missing
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_env_file.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/config/eqaprof.env is missing.
+      Run the product_env step (product_admin authority) first.
+
+- name: debugger | ivp | assert server started receipt exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/config/started.txt"
+  register: demo_debugger_automation_started_txt
+
+- name: debugger | ivp | fail if started receipt is missing
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_started_txt.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/config/started.txt is missing.
+      Run the start_servers step (sysprog authority) first.
+
+- name: debugger | ivp | assert parmlib acknowledgement exists
+  ansible.builtin.stat:
+    path: "{{ demo_root }}/debugger/parmlib.done"
+  register: demo_debugger_automation_parmlib_done
+
+- name: debugger | ivp | fail if parmlib.done is missing
+  ansible.builtin.assert:
+    that:
+      - demo_debugger_automation_parmlib_done.stat.exists
+    fail_msg: >-
+      {{ demo_root }}/debugger/parmlib.done is missing.
+      Complete the manual manual_parmlib step: create this file under
+      {{ demo_root }}/debugger/ to acknowledge the parmlib step.
